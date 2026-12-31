@@ -36,7 +36,7 @@
 .bk .team.cut{border-radius:50%;border:2cqw solid #fff}
 .bk b{font:400 13cqw/1.05 Comic,Impact,sans-serif;text-align:center;margin-bottom:16%;padding:0 6%}
 .bk .set{position:absolute;left:14%;width:72%;bottom:-3%;height:33%;object-fit:contain}
-.season{--a:#1f7a43;--b:#4a0716;--e:#f4dfb0}.vice{--a:#c2247f;--b:#12031f;--e:#ff6fd0}.parallel{--a:#5b6472;--b:#06070a;--e:#e8edf6}.prime{--a:#8a6a1c;--b:#100c04;--e:#f0cd6b}
+.greatness{--a:#8a1c22;--b:#171005;--e:#ffd24a}.fright{--a:#7d1010;--b:#08060a;--e:#ff4040}.ominous{--a:#3a3f46;--b:#030305;--e:#b06bff}.backyard{--a:#2f7d2a;--b:#161616;--e:#fff}.season2{--a:#d9630f;--b:#220a02;--e:#ffb02a}.primetime{--a:#1a4fd0;--b:#050a20;--e:#8ab4ff}.season{--a:#1f7a43;--b:#4a0716;--e:#f4dfb0}.vice{--a:#c2247f;--b:#12031f;--e:#ff6fd0}.parallel{--a:#5b6472;--b:#06070a;--e:#e8edf6}.prime{--a:#8a6a1c;--b:#100c04;--e:#f0cd6b}
 .hand5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
 .hand5>div{position:relative}.hand5 .kc .plus{font-size:11px}
 .hand5 .now{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
@@ -48,9 +48,9 @@
 .side2 small{font-weight:900;font-size:12px;color:#9aa3c4;text-transform:uppercase}
 .side2.win .val2{color:#3dff8b}.side2.lose .box{filter:grayscale(.7) brightness(.6);transition:filter .3s .6s}
 .turn{animation:turn .45s ease-out both}@keyframes turn{0%{transform:rotateY(90deg) scale(1.25)}100%{transform:none}}
-.sets{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;grid-auto-rows:1fr}
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;grid-auto-rows:minmax(84px,1fr);overflow-y:auto}
 .sets button{border-radius:14px;border:2px solid var(--e);background:radial-gradient(circle at 50% 35%,var(--a),var(--b) 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;min-height:0}
-.sets img{width:88%;max-height:62%;object-fit:contain}.sets b{font-weight:900;font-size:15px}
+.sets img{width:80%;height:0;flex:1;min-height:40px;object-fit:contain}.sets b{font-weight:900;font-size:15px}
 .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}
 .miss>img{filter:grayscale(1) brightness(.32)}.shelf .kc .plus{font-size:13px}
 .setlogo{height:74px;object-fit:contain;flex:none}
@@ -65,8 +65,14 @@ const NBA=new Set('atlanta-hawks boston-celtics brooklyn-nets charlotte-hornets 
 const DEF={logo:'chicago-bulls',c1:'#e4470a',c2:'#2b0f5e'},KEY='hoopclash2';
 let S={own:[],up:{},w:0,l:0,d:0,look:{...DEF}},G=null,view='home',zoom=0,turned=false;
 const app=document.getElementById('app');
-const SETS={season:"'Tis the Season",vice:'Vice City',parallel:'Parallel Universe',prime:'Prime Series I'};
-const setLogo=k=>`img/set_${k}.webp`;
+const SETS={season:"'Tis the Season",vice:'Vice City',parallel:'Parallel Universe',prime:'Prime Series I',greatness:'Greatness Series',fright:'Fright',ominous:'Ominous',backyard:'Backyard Ballers',season2:'Season 2',primetime:'Primetime'};
+const SETIMG=/*SETIMG*/;const setLogo=k=>SETIMG[k];
+// card pictures live in packs/pN.js and load the first time one of their cards is shown
+const IMG={},asked={};
+const loadPack=n=>asked[n]||(asked[n]=new Promise(ok=>{const s=document.createElement('script');s.src=`packs/p${n}.js`;s.onload=()=>{hydrate();ok()};s.onerror=()=>{delete asked[n];s.remove();ok()};document.head.appendChild(s)}));
+function hydrate(){document.querySelectorAll('img[data-c]:not([src])').forEach(e=>{const c=CARDS[e.dataset.c];IMG[c.i]?e.src=IMG[c.i]:loadPack(c.p)})}
+new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(async()=>{for(let n=0;n<=CARDS[CARDS.length-1].p;n++)await loadPack(n)},1500);
 let pick='season';
 const slug=n=>n.toLowerCase().replace(/ /g,'-');
 const inSet=k=>CARDS.map((c,i)=>i).filter(i=>CARDS[i].s===k).sort((a,b)=>CARDS[b].v-CARDS[a].v||CARDS[a].n.localeCompare(CARDS[b].n));
@@ -79,7 +85,7 @@ const mine=()=>LOGO[S.look?.logo]||LOGO[DEF.logo];
 const teamLogo=c=>LOGO[slug(c.team)]||'';
 const val=(i,me=true)=>CARDS[i].v+(me?S.up[i]||0:0);
 const back=i=>{const c=CARDS[i],l=teamLogo(c);return `<div class="bk ${c.s}">${l?`<img class="team ${l.startsWith('data:image/webp')&&!NBA.has(slug(c.team))?'cut':''}" alt="${c.team}" src="${l}">`:`<b>${c.team.toUpperCase()}</b>`}<img class="set" alt="${SETS[c.s]}" src="${setLogo(c.s)}"></div>`};
-const card=(i,o={})=>{const u=o.cpu?0:S.up[i]||0;return `<div class="kc ${o.cls||''}" ${o.act?`data-act="${o.act}" data-i="${i}"`:''}><img alt="${CARDS[i].n}" loading="lazy" src="${CARDS[i].i}">${u?`<span class="plus">${val(i)}</span>`:''}</div>`};
+const card=(i,o={})=>{const u=o.cpu?0:S.up[i]||0;return `<div class="kc ${o.cls||''}" ${o.act?`data-act="${o.act}" data-i="${i}"`:''}><img alt="${CARDS[i].n}" data-c="${i}">${u?`<span class="plus">${val(i)}</span>`:''}</div>`};
 const best=()=>[...S.own].sort((a,b)=>val(b)-val(a));
 const average=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0;
 const shuffle=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
