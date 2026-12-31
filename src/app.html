@@ -29,24 +29,58 @@
 .holder .kc{width:100%}
 .back{aspect-ratio:640/884}
 .spread{flex:1;min-height:0;overflow-y:auto;align-content:start;grid-auto-rows:max-content;padding:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kc{aspect-ratio:640/884}
+.kc>img{width:100%;height:100%;object-fit:contain}
+.bk{position:relative;width:100%;aspect-ratio:640/884;container-type:inline-size;border-radius:7cqw;overflow:hidden;border:2.5cqw solid var(--e);display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#ffffff0d 0 6%,#0000 6% 12%),radial-gradient(circle at 50% 40%,var(--a),var(--b) 75%);box-shadow:0 6px 12px #000a}
+.bk .team{width:66%;aspect-ratio:1;object-fit:contain;margin-bottom:16%;filter:drop-shadow(0 4px 8px #000b)}
+.bk .team.cut{border-radius:50%;border:2cqw solid #fff}
+.bk b{font:400 13cqw/1.05 Comic,Impact,sans-serif;text-align:center;margin-bottom:16%;padding:0 6%}
+.bk .set{position:absolute;left:14%;width:72%;bottom:-3%;height:33%;object-fit:contain}
+.season{--a:#1f7a43;--b:#4a0716;--e:#f4dfb0}.vice{--a:#c2247f;--b:#12031f;--e:#ff6fd0}.parallel{--a:#5b6472;--b:#06070a;--e:#e8edf6}.prime{--a:#8a6a1c;--b:#100c04;--e:#f0cd6b}
+.hand5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
+.hand5>div{position:relative}.hand5 .kc .plus{font-size:11px}
+.hand5 .now{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.side2{min-height:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.side2 .box{flex:0 1 auto;height:min(100% - 62px,240px);aspect-ratio:640/884;max-width:100%}
+.side2 .box>*{width:100%;height:100%}
+.side2 .val2{font:400 44px/1 Comic,Impact,sans-serif;-webkit-text-stroke:7px #000;paint-order:stroke fill;animation:pop .4s .3s both}
+.side2 small{font-weight:900;font-size:12px;color:#9aa3c4;text-transform:uppercase}
+.side2.win .val2{color:#3dff8b}.side2.lose .box{filter:grayscale(.7) brightness(.6);transition:filter .3s .6s}
+.turn{animation:turn .45s ease-out both}@keyframes turn{0%{transform:rotateY(90deg) scale(1.25)}100%{transform:none}}
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0;grid-auto-rows:1fr}
+.sets button{border-radius:14px;border:2px solid var(--e);background:radial-gradient(circle at 50% 35%,var(--a),var(--b) 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;min-height:0}
+.sets img{width:88%;max-height:62%;object-fit:contain}.sets b{font-weight:900;font-size:15px}
+.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}
+.miss>img{filter:grayscale(1) brightness(.32)}.shelf .kc .plus{font-size:13px}
+.setlogo{height:74px;object-fit:contain;flex:none}
+.holder .bk{box-shadow:0 0 34px var(--g)}
+.clue img.setc{width:92%;max-width:330px}
+.zoom .bk,.zoom .kc{width:min(92%,360px,42dvh)}
 </style></head><body><div id="app"></div>
 <script>
 const CARDS=/*CARDS*/;
 const LOGO=/*LOGOS*/;
+const NBA=new Set('atlanta-hawks boston-celtics brooklyn-nets charlotte-hornets chicago-bulls cleveland-cavaliers dallas-mavericks denver-nuggets detroit-pistons golden-state-warriors houston-rockets indiana-pacers la-clippers los-angeles-lakers memphis-grizzlies miami-heat milwaukee-bucks minnesota-timberwolves new-orleans-pelicans new-york-knicks oklahoma-city-thunder orlando-magic philadelphia-76ers phoenix-suns portland-trail-blazers sacramento-kings san-antonio-spurs toronto-raptors utah-jazz washington-wizards'.split(' '));
 const DEF={logo:'chicago-bulls',c1:'#e4470a',c2:'#2b0f5e'},KEY='hoopclash2';
-let S={own:[],up:{},w:0,l:0,d:0,look:{...DEF}},G=null,view='home',zoom=0,from='home';
+let S={own:[],up:{},w:0,l:0,d:0,look:{...DEF}},G=null,view='home',zoom=0,turned=false;
 const app=document.getElementById('app');
+const SETS={season:"'Tis the Season",vice:'Vice City',parallel:'Parallel Universe',prime:'Prime Series I'};
+const setLogo=k=>`img/set_${k}.webp`;
+let pick='season';
+const slug=n=>n.toLowerCase().replace(/ /g,'-');
+const inSet=k=>CARDS.map((c,i)=>i).filter(i=>CARDS[i].s===k).sort((a,b)=>CARDS[b].v-CARDS[a].v||CARDS[a].n.localeCompare(CARDS[b].n));
 const rnd=n=>Math.floor(Math.random()*n);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s){S={...S,...s};S.own=S.own.filter(i=>CARDS[i])}else{const o=JSON.parse(localStorage.getItem('hoopclash1'));if(o?.look)S.look=o.look}}catch(e){}}
 function paint(){const L={...DEF,...S.look},r=document.documentElement.style,n=parseInt(L.c1.slice(1),16),lum=((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114);
   r.setProperty('--p',L.c1);r.setProperty('--p2',L.c2);r.setProperty('--on',lum>165?'#0a0c16':'#fff')}
 const mine=()=>LOGO[S.look?.logo]||LOGO[DEF.logo];
-const teamLogo=c=>{const k=Object.keys(LOGO).find(k=>k.endsWith(c.team.toLowerCase()));return k?LOGO[k]:''};
+const teamLogo=c=>LOGO[slug(c.team)]||'';
 const val=(i,me=true)=>CARDS[i].v+(me?S.up[i]||0:0);
-const card=(i,o={})=>{const u=o.cpu?0:S.up[i]||0;return `<div class="kc ${o.cls||''}" ${o.act?`data-act="${o.act}" data-i="${i}"`:''}><img alt="${CARDS[i].n}" src="${CARDS[i].i}">${u?`<span class="plus">${val(i)}</span>`:''}</div>`};
+const back=i=>{const c=CARDS[i],l=teamLogo(c);return `<div class="bk ${c.s}">${l?`<img class="team ${l.startsWith('data:image/webp')&&!NBA.has(slug(c.team))?'cut':''}" alt="${c.team}" src="${l}">`:`<b>${c.team.toUpperCase()}</b>`}<img class="set" alt="${SETS[c.s]}" src="${setLogo(c.s)}"></div>`};
+const card=(i,o={})=>{const u=o.cpu?0:S.up[i]||0;return `<div class="kc ${o.cls||''}" ${o.act?`data-act="${o.act}" data-i="${i}"`:''}><img alt="${CARDS[i].n}" loading="lazy" src="${CARDS[i].i}">${u?`<span class="plus">${val(i)}</span>`:''}</div>`};
 const best=()=>[...S.own].sort((a,b)=>val(b)-val(a));
-const fresh=()=>CARDS.map((c,i)=>i).slice(S.seen||6).filter(i=>!S.own.includes(i));
 const average=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0;
 const shuffle=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=rnd(k+1);[a[k],a[j]]=[a[j],a[k]]}return a};
 
@@ -69,35 +103,38 @@ function render(){
     const tile=(a,icon,name,sub)=>`<button class="tile" data-act="${a}"><i>${icon}</i><b>${name}</b><small>${sub}</small></button>`;
     app.innerHTML=`<div class="menu"><div class="hero">${graffiti()}</div>
      ${has?`<h2>${S.w} wins · ${S.l} losses · ${S.d} draws</h2><div class="fan" data-act="coll">${[three[1],three[0],three[2]].filter(x=>x!=null).map(x=>card(x)).join('')}</div>`
-       :`<h2>'Tis the Season</h2><div class="fan sealed"><img alt="" src="${mine()}"></div>`}
-     ${has&&fresh().length?`<button class="big" data-act="fresh">Open ${fresh().length} new cards</button>`:''}
-     <button class="play" data-act="${has?'play':'start'}"><b>${has?'Play':'Open your pack'}</b><small>${has?'Four cards · best average wins':CARDS.length+' cards inside'}</small></button>
-     <div class="tiles">${has?tile('coll','🃏','Collection',has+' of '+CARDS.length+' cards'):''}${tile('design','🎨','Team design','Logo and colours')+tile('howto','❓','How to play','Quick rules')}</div></div>`;
+       :`<h2>${CARDS.length} cards to collect</h2><div class="fan sealed"><img alt="" src="${mine()}"></div>`}
+     <button class="play" data-act="${has?'play':'start'}"><b>${has?'Play':'Open your pack'}</b><small>${has?'Five cards each · best average wins':'5 cards inside'}</small></button>
+     <div class="tiles">${has?tile('coll','🃏','Collections',has+' of '+CARDS.length+' cards'):''}${tile('design','🎨','Team design','Logo and colours')+tile('howto','❓','How to play','Quick rules')}</div></div>`;
   }else if(view==='coll'){
-    app.innerHTML=`<h1>Collection</h1><h2>Tap a card to hold it</h2><div class="shelf">${best().map(i=>card(i,{act:'zoom'})).join('')}</div><button class="big" data-act="home">Main menu</button>`;
+    app.innerHTML=`<h1>Collections</h1><h2>${S.own.length} of ${CARDS.length} cards</h2><div class="sets">${Object.entries(SETS).map(([k,n])=>`<button class="${k}" data-act="set" data-k="${k}"><img alt="${n}" src="${setLogo(k)}"><b>${inSet(k).filter(i=>S.own.includes(i)).length} / ${inSet(k).length}</b></button>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
+  }else if(view==='set'){
+    const l=inSet(pick);
+    app.innerHTML=`<img class="setlogo" alt="${SETS[pick]}" src="${setLogo(pick)}"><h2>${l.filter(i=>S.own.includes(i)).length} of ${l.length} collected · tap a card</h2><div class="shelf">${l.map(i=>card(i,{act:'zoom',cls:S.own.includes(i)?'':'miss'})).join('')}</div><button class="big" data-act="coll">All sets</button>`;
   }else if(view==='zoom'){
-    app.innerHTML=`<div class="zoom">${card(zoom)}</div><h2>${CARDS[zoom].n} · ${val(zoom)}<br>Drag it or flick it</h2><button class="big" data-act="coll">Back</button>`;
+    const has=S.own.includes(zoom);
+    app.innerHTML=`<div class="zoom">${turned?`<div class="kc">${back(zoom)}</div>`:card(zoom,{cls:has?'':'miss'})}</div><h2>${CARDS[zoom].n} · ${val(zoom)}<br>${has?CARDS[zoom].team:'Not collected yet'}</h2><button class="big" data-act="turn">${turned?'Show front':'Show back'}</button><button class="alt" data-act="set" data-k="${CARDS[zoom].s}">Back to set</button>`;
   }else if(view==='design'){
     const L={...DEF,...S.look};
     app.innerHTML=`<div class="brand"><img alt="" id="crest" src="${mine()}"><h1>My team</h1></div>
     <div class="picks"><label>Main colour<input type="color" data-look="c1" value="${L.c1}"></label><label>Second colour<input type="color" data-look="c2" value="${L.c2}"></label></div>
-    <h2>Pick your logo</h2><div class="logos">${Object.entries(LOGO).map(([k,v])=>`<button data-act="logo" data-k="${k}" class="${L.logo===k?'on':''}" aria-label="${k.replace(/-/g,' ')}"><img alt="" src="${v}"></button>`).join('')}</div>
+    <h2>Pick your logo</h2><div class="logos">${Object.entries(LOGO).filter(([k])=>NBA.has(k)).map(([k,v])=>`<button data-act="logo" data-k="${k}" class="${L.logo===k?'on':''}" aria-label="${k.replace(/-/g,' ')}"><img alt="" src="${v}"></button>`).join('')}</div>
     <button class="big" data-act="home">Save</button><button class="alt" data-act="reset">Reset colours</button>`;
   }else if(view==='howto'){
-    app.innerHTML=`<h1>How to play</h1><div class="rules">${[['Four cards','Four of your cards are dealt at random, one each quarter. The CPU is dealt four too.'],['Score','Your score is the average of your four card values, to the nearest whole number. Highest wins.'],['Collect','Every match earns a card. A double gives that card +1.']].map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
+    app.innerHTML=`<h1>How to play</h1><div class="rules">${[['The deal','Every card is shuffled together. You and the CPU are each dealt five.'],['Score','Your score is the average of your five card values, to the nearest whole number. Highest wins.'],['Collect','Every match earns a card. A double gives that card +1 whenever you are dealt it.']].map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
   }else if(view==='open')opening();
   else if(view==='spread')app.innerHTML=`<h1>Your cards</h1><div class="spread">${best().map((i,n)=>`<div class="flip" style="animation-delay:${n*.15}s">${card(i)}</div>`).join('')}</div><button class="big" data-act="home">Add to my collection</button>`;
   else if(view==='game')game();
 }
-function newGame(){G={me:shuffle(S.own).slice(0,4),op:shuffle(CARDS.map((c,i)=>i)).slice(0,4),q:0,done:false};view='game'}
+function newGame(){const d=shuffle(CARDS.map((c,i)=>i));G={me:d.slice(0,5),op:d.slice(5,10),q:0,done:false};view='game'}
 function game(){
-  const q=G.q,mv=G.me.slice(0,q).map(i=>val(i)),ov=G.op.slice(0,q).map(i=>val(i,false)),a=average(mv),b=average(ov);
-  const slot=(who,i,v,o,cpu)=>`<div class="slot ${q&&v>o?'win':q&&v<o?'lose':''}"><span class="who">${who}</span>${q?card(i,{cpu,cls:G.fresh?'deal':''})+`<b class="val2">${v}</b>`:`<div class="empty">?</div>`}</div>`;
-  const over=q===4,res=a>b?'You win!':a<b?'CPU wins':'Draw';
-  app.innerHTML=`<div class="board"><div><small>CPU</small><div class="n">${q?b:'–'}</div><small class="avgl">average</small></div><div class="q">${over?'Final':'Q'+Math.min(4,q+1)}${over?'':'<button class="quit" data-act="home">Quit</button>'}</div><div><small>YOU</small><div class="n"><img class="lg" alt="" src="${mine()}">${q?a:'–'}</div><small class="avgl">average</small></div></div>
-  <div class="duo">${slot('CPU',G.op[q-1],ov[q-1],mv[q-1],1)}${slot('You',G.me[q-1],mv[q-1],ov[q-1],0)}</div>
-  <div class="pips">${[0,1,2,3].map(k=>`<span>Q${k+1}<b>${k<q?mv[k]+' v '+ov[k]:'–'}</b></span>`).join('')}</div>
-  ${over?`<div class="news">${res}</div><button class="big" data-act="reward">Open your reward</button>`:`<button class="big" data-act="next">${q?'Next card':'Tip off'}</button>`}`;
+  const q=G.q,mv=G.me.slice(0,q).map(i=>val(i)),ov=G.op.slice(0,q).map(i=>val(i,false)),a=average(mv),b=average(ov),k=q-1;
+  const row=(h,cpu)=>`<div class="hand5">${h.map((i,n)=>`<div class="${n===k?'now':''}">${n<q?card(i,{cpu}):back(i)}</div>`).join('')}</div>`;
+  const side=(who,h,v,o,cpu)=>`<div class="side2 ${q&&v>o?'win':q&&v<o?'lose':''}"><small>${who}</small><div class="box ${G.fresh?'turn':''}">${q?card(h[k],{cpu}):back(h[0])}</div><b class="val2">${q?v:'?'}</b></div>`;
+  const over=q===5,res=a>b?'You win!':a<b?'CPU wins':'Draw';
+  app.innerHTML=`<div class="board"><div><small>CPU</small><div class="n">${q?b:'–'}</div></div><div class="q">${over?'Final':q?q+'/5':'Deal'}${over?'':'<button class="quit" data-act="home">Quit</button>'}</div><div><small>YOU</small><div class="n"><img class="lg" alt="" src="${mine()}">${q?a:'–'}</div></div></div>
+  ${row(G.op,true)}<div class="arena">${side('CPU',G.op,ov[k],mv[k],true)}${side('You',G.me,mv[k],ov[k],false)}</div>${row(G.me,false)}
+  ${over?`<div class="news">${res}</div><button class="big" data-act="reward">Open your reward</button>`:`<button class="big" data-act="next">${q?'Flip the next card':'Flip the first card'}</button>`}`;
   G.fresh=false;
 }
 function finish(){
@@ -109,7 +146,7 @@ function reward(){
 // ---- pack opening
 let RUN=0;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const glow=c=>c.v>=97?'#d79bff':c.v>=96?'#ff6a2a':'#ffc93a';
+const glow=c=>c.v>=97?'#d79bff':c.v>=96?'#ff6a2a':c.v>=95?'#ffc93a':c.v>=93?'#4fd8ff':'#ff5a8a';
 const FX={c:null,x:null,ps:[],on:false,
   init(){if(this.c)return;const c=this.c=document.createElement('canvas');c.id='fx';document.body.append(c);this.x=c.getContext('2d')},
   burst(x,y,n,cols,sp=9,g=.18,life=60){if(calm())return;this.init();for(let k=0;k<n&&this.ps.length<500;k++){const a=Math.random()*6.283,v=sp*(.25+Math.random());this.ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g,t:life*(.5+Math.random()),m:life,c:cols[k%cols.length],r:1.5+Math.random()*3})}this.go()},
@@ -130,7 +167,7 @@ async function opening(){
   const wait=ms=>new Promise(res=>{const t0=performance.now(),f=()=>{if(fast||calm()||performance.now()-t0>ms)res();else setTimeout(f,30)};f()});
   const tapped=()=>new Promise(res=>{tap=res});
   const centre=()=>{const r=scene.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
-  scene.innerHTML=`<div class="pk"><div class="half base"></div><div class="art2"><img alt="" src="${mine()}">${graffiti()}<small>'Tis the Season</small></div><div class="half top"></div><div class="seam0"></div><div class="seam"></div><div class="swipe"></div></div>`;
+  scene.innerHTML=`<div class="pk"><div class="half base"></div><div class="art2"><img alt="" src="${mine()}">${graffiti()}<small>${list.length>1?'5 cards':'1 card'}</small></div><div class="half top"></div><div class="seam0"></div><div class="seam"></div><div class="swipe"></div></div>`;
   tip.textContent='Swipe across the top to tear';
   const pk=$('.pk'),lid=$('.top'),seam=$('.seam');
   await new Promise(done=>{let x0=null,best=0,open=false;
@@ -152,11 +189,11 @@ async function opening(){
   await anim(pk,[{transform:'scale(1.12)',opacity:1},{transform:'translateY(90%) scale(.7)',opacity:0}],380,{easing:'ease-in'});
   if(!live())return;
   for(let n=0;n<list.length;n++){
-    const i=list[n],c=CARDS[i],g=glow(c),cols=[g,'#fff',g],walk=n===list.length-1;
+    const i=list[n],c=CARDS[i],g=glow(c),cols=[g,'#fff',g],walk=c.v>=96;
     fast=false;show.style.setProperty('--g',g);show.classList.remove('lit');show.classList.add('shine');say.innerHTML='';end.innerHTML='';tip.textContent='';
     app.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<=n));
     if(list.length>1&&!walk)end.innerHTML='<button class="alt" data-act="spread">Skip to all cards</button>';
-    scene.innerHTML=`<div class="holder"><div class="back"><img alt="" src="${mine()}"></div></div>`;
+    scene.innerHTML=`<div class="holder">${back(i)}</div>`;
     const h=$('.holder');
     await anim(h,[{transform:'translateY(70%) scale(.35) rotate(-14deg)',opacity:0},{transform:'none',opacity:1}],520,{easing:'cubic-bezier(.2,.9,.3,1.25)'});
     if(!live())return;
@@ -165,7 +202,8 @@ async function opening(){
       await wait(500);await anim(h,[{transform:'none',opacity:1},{transform:'scale(.5)',opacity:0}],250);
       const clue=async(html,cls,ms)=>{if(fast||!live())return;const d=document.createElement('div');d.className='clue '+cls;d.innerHTML=html;scene.append(d);buzz(25);FX.burst(...centre(),46,cols,8,.05,40);
         await anim(d,[{transform:'scale(3.2)',opacity:0},{transform:'scale(1)',opacity:1}],280);await wait(ms);await anim(d,[{transform:'scale(1)',opacity:1},{transform:'scale(.5)',opacity:0}],180);d.remove()};
-      await clue(teamLogo(c)?`<img alt="" src="${teamLogo(c)}">`:c.team.toUpperCase(),'',750);
+      await clue(`<img class="setc" alt="" src="${setLogo(c.s)}">`,'',750);
+      await clue(teamLogo(c)?`<img alt="" src="${teamLogo(c)}">`:c.team.toUpperCase(),'',700);
       await clue(`${c.pos}<small>POSITION</small>`,'',600);
       await clue(`${c.v}<small>OVERALL</small>`,'num2',650);
       if(!live())return;
@@ -193,12 +231,13 @@ async function opening(){
 }
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i;
-  if(a==='fresh'){const list=fresh();S.own.push(...list);S.seen=CARDS.length;keep();G={rv:{list:shuffle(list)}};view='open'}
-  else if(a==='start'){S.own=CARDS.map((c,i)=>i);S.seen=CARDS.length;keep();G={rv:{list:shuffle(S.own)}};view='open'}
+  if(a==='start'){S.own=shuffle(CARDS.map((c,i)=>i)).slice(0,5);keep();G={rv:{list:[...S.own].sort((x,y)=>CARDS[x].v-CARDS[y].v)}};view='open'}
   else if(a==='play')newGame();
-  else if(a==='next'){if(G.q>=4)return;G.q++;G.fresh=true;if(G.q===4)finish()}
+  else if(a==='next'){if(G.q>=5)return;G.q++;G.fresh=true;if(G.q===5)finish()}
   else if(a==='reward')reward();
-  else if(a==='zoom'){zoom=i;view='zoom'}
+  else if(a==='zoom'){zoom=i;turned=false;view='zoom'}
+  else if(a==='turn')turned=!turned;
+  else if(a==='set'){pick=b.dataset.k;view='set'}
   else if(a==='logo'){S.look={...DEF,...S.look,logo:b.dataset.k};keep();document.querySelectorAll('.logos button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('crest').src=mine();return}
   else if(a==='reset'){S.look={...S.look,c1:DEF.c1,c2:DEF.c2};keep();paint()}
   else view=a;
@@ -209,7 +248,7 @@ const M={x:0,y:0,vx:0,vy:0,held:false,px:0,py:0,el:null};
 app.addEventListener('pointerdown',e=>{const z=e.target.closest('.zoom');if(!z)return;M.held=true;M.px=e.clientX;M.py=e.clientY;M.vx=M.vy=0;try{z.setPointerCapture(e.pointerId)}catch(x){}});
 app.addEventListener('pointermove',e=>{if(!M.held)return;const dx=e.clientX-M.px,dy=e.clientY-M.py;M.px=e.clientX;M.py=e.clientY;M.x+=dx;M.y+=dy;M.vx=dx;M.vy=dy});
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>M.held=false);
-(function move(t){const el=document.querySelector('.zoom .kc');
+(function move(t){const el=document.querySelector('.zoom>div');
   if(el){if(el!==M.el){M.el=el;M.x=M.y=M.vx=M.vy=0}
     if(!M.held){M.x+=M.vx;M.y+=M.vy;M.vx*=.93;M.vy*=.93;M.x*=.95;M.y*=.95}
     const fl=!M.held&&!calm(),fx=fl?Math.sin(t/900)*12:0,fy=fl?Math.sin(t/1300)*9:0,ry=Math.max(-28,Math.min(28,M.vx*1.6+M.x*.12+fx*.7)),rx=Math.max(-22,Math.min(22,-M.vy*1.4-fy*.6));
