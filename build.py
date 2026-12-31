@@ -31,3 +31,14 @@ page = (read('src/app.html').replace('<!--CSS-->', read('src/style.css.html'))
         .replace('/*CARDS*/', json.dumps(cards)).replace('/*LOGOS*/', json.dumps(logos)))
 open('index.html', 'w', encoding='utf-8').write(page)
 print(len(cards), 'cards,', len(page) // 1024, 'KB')
+
+# single.html: the same game with every picture inside the one file
+uri = lambda p: 'data:image/webp;base64,' + base64.b64encode(open(p, 'rb').read()).decode()
+one = page
+for c in cards:
+    one = one.replace(json.dumps(c['i']), json.dumps(uri(c['i'])))
+sets = json.dumps({k: uri(f'img/set_{k}.webp') for k in ('season', 'vice', 'parallel', 'prime')})
+one = one.replace('const setLogo=k=>`img/set_${k}.webp`;', 'const SETIMG=' + sets + ';const setLogo=k=>SETIMG[k];')
+assert '"img/' not in one and '`img/' not in one
+open('single.html', 'w', encoding='utf-8').write(one)
+print('single.html', len(one) // 1024, 'KB')
