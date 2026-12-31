@@ -36,13 +36,24 @@ ICONS = dict(season='tis_the_season', vice='vice_city', parallel='parallel_unive
              clash='class_clash', crown='take_the_crown', wheels='wheels_up', picture='picture_perfect', proven='proven',
              summer='summer_shine_past_and_present', showtime='showtime', amethyst='amethyst', diamond='diamond',
              pink='pink_diamond', opal='galaxy_opal', ultra='ultra_edition_preorder', welcome='welcome_to_myteam',
-             starters='starters', players='players')
+             starters='starters', players='players', base='27_nba_series_1_rewards', rewards='27_nba_series_1_rewards')
+for slug in list(logos):
+    f = f"artwork/icon_{slug.replace('-', '_')}.webp"
+    if os.path.exists(f):
+        im = Image.open(f).convert('RGBA')
+        im = im.crop(im.getbbox())
+        im.thumbnail((200, 200), Image.LANCZOS)
+        logos[slug] = uri(im, 85)
+        print('team logo', slug)
 sets = {}
 for name, f in ICONS.items():
     im = Image.open(f'artwork/icon_{f}.webp').convert('RGBA')
     if name == 'prime':  # one set for all four headline players, so drop the name under the logo
         im = im.crop(im.getbbox())
         im = im.crop((0, 0, im.width, int(im.height * .76)))
+    if name == 'base':  # the base set is the rewards logo without the word REWARDS
+        im = im.crop(im.getbbox())
+        im = im.crop((0, 0, im.width, int(im.height * .79)))
     sets[name] = uri(im.crop(im.getbbox()), 90)
 # no 2K HQ logo was supplied, so letter one
 im = Image.new('RGBA', (300, 150))
