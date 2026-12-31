@@ -1481,5 +1481,19 @@
  {"id": "2761555", "name": "Julie Vanloo", "value": 90, "pos": "SG / SF", "team": "Golden State Valkyries", "set": "wrewards"},
  {"id": "2761556", "name": "Bridget Carleton", "value": 90, "pos": "SF / PF", "team": "Portland Fire", "set": "wrewards"},
  {"id": "2761557", "name": "Marina Mabrey", "value": 90, "pos": "SG / SF", "team": "Toronto Tempo", "set": "wrewards"},
- {"id": "2761558", "name": "Nneka Ogwumike", "value": 93, "pos": "PF / SF", "team": "Los Angeles Sparks", "set": "wrewards"}
+ {"id": "2761558", "name": "Nneka Ogwumike", "value": 93, "pos": "PF / SF", "team": "Los Angeles Sparks", "set": "wrewards"},
+ {"id": "2711007", "name": "Aaliyah Nye", "value": 68, "pos": "SG / SF", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "2711012", "name": "Te-Hina Paopao", "value": 70, "pos": "PG / SG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "2733601", "name": "Indya Nivar", "value": 70, "pos": "SG / SF", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "2733602", "name": "Madina Okot", "value": 81, "pos": "C", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "2733603", "name": "Isobel Borlase", "value": 71, "pos": "SG / SF", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279106", "name": "Angel Reese", "value": 87, "pos": "PF / SF", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279142", "name": "Jaylyn Sherrod", "value": 69, "pos": "PG / SG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279485", "name": "Shatori Walker-Kimbrough", "value": 76, "pos": "SG / PG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279514", "name": "Jordin Canada", "value": 84, "pos": "PG / SG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279528", "name": "Brionna Jones", "value": 87, "pos": "PF / C", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279535", "name": "Allisha Gray", "value": 87, "pos": "SG / PG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279725", "name": "Rhyne Howard", "value": 87, "pos": "SF / SG", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279726", "name": "Naz Hillmon", "value": 73, "pos": "PF / C", "team": "Atlanta Dream", "set": "wbase"},
+ {"id": "279734", "name": "Sika Kone", "value": 69, "pos": "PF / C", "team": "Atlanta Dream", "set": "wbase"}
 ]
