@@ -343,7 +343,7 @@ h2{font-size:15px;text-align:center;color:#9aa3c4;font-weight:700;text-transform
 .hand3 .h:nth-child(1){transform:translate(12%,4px) rotate(-7deg)}.hand3 .h:nth-child(2){z-index:1;transform:translateY(-4px)}.hand3 .h:nth-child(3){transform:translate(-12%,4px) rotate(7deg)}
 .hand3 .h.sel:nth-child(n){z-index:4;transform:translateY(-22px) scale(1.14)}.hand3 .h.sel:nth-child(1){transform:translate(7%,-22px) scale(1.14)}.hand3 .h.sel:nth-child(3){transform:translate(-7%,-22px) scale(1.14)}.hand3 .h.sel .kc>img{filter:drop-shadow(0 0 14px var(--p)) drop-shadow(0 10px 12px #000c)}
 .hand3 .new>.kc{animation:draw .4s cubic-bezier(.2,.9,.3,1.3) both}@keyframes draw{from{transform:translateY(60%) scale(.6);opacity:0}}
-.played{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:none}.played .kc .plus{display:none}
+.played{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none;width:62%;align-self:center}.played .kc .plus{display:none}
 .lab{font-weight:900;font-size:11px;color:#9aa3c4;text-transform:uppercase;text-align:center}
 .two button:disabled{opacity:.45}
 .bk.base .set,.bk.rewards .set,.bk.wbase .set,.bk.wrewards .set{bottom:4%;height:30%}
@@ -400,7 +400,7 @@ function render(){
     app.innerHTML=`<div class="menu"><div class="hero">${graffiti()}</div>
      ${has?`<h2>${S.w} wins · ${S.l} losses · ${S.d} draws</h2><div class="fan" data-act="coll">${[three[1],three[0],three[2]].filter(x=>x!=null).map(x=>card(x)).join('')}</div>`
        :`<h2>${CARDS.length} cards to collect</h2><div class="fan sealed"><img alt="" src="${mine()}"></div>`}
-     <button class="play" data-act="${has?'play':'start'}"><b>${has?'Play':'Open your pack'}</b><small>${has?'Seven rounds · best average wins':'5 cards inside'}</small></button>
+     <button class="play" data-act="${has?'play':'start'}"><b>${has?'Play':'Open your pack'}</b><small>${has?'Four quarters · best average wins':'5 cards inside'}</small></button>
      <div class="tiles">${has?tile('coll','🃏','Collections',has+' of '+CARDS.length+' cards'):''}${tile('design','🎨','Team design','Logo and colours')+tile('howto','❓','How to play','Quick rules')}</div></div>`;
   }else if(view==='coll'){
     app.innerHTML=`<h1>Collections</h1><h2>${S.own.length} of ${CARDS.length} cards</h2><div class="sets">${Object.entries(SETS).map(([k,n])=>`<button class="${k}" data-act="set" data-k="${k}"><img alt="${n}" src="${setLogo(k)}"><b>${k[0]==='w'&&k[1]!=='h'&&k[1]!=='e'?'WNBA · ':''}${inSet(k).filter(i=>S.own.includes(i)).length} / ${inSet(k).length}</b></button>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
@@ -417,12 +417,12 @@ function render(){
     <h2>Pick your logo</h2><div class="logos">${Object.entries(LOGO).filter(([k])=>NBA.has(k)).map(([k,v])=>`<button data-act="logo" data-k="${k}" class="${L.logo===k?'on':''}" aria-label="${k.replace(/-/g,' ')}"><img alt="" src="${v}"></button>`).join('')}</div>
     <button class="big" data-act="home">Save</button><button class="alt" data-act="reset">Reset colours</button>`;
   }else if(view==='howto'){
-    app.innerHTML=`<h1>How to play</h1><div class="rules">${[['Your hand','Every card is shuffled together. You always hold three. Tap one, then play it, and you draw another.'],['Discard','Once each turn you can throw one card away and draw a new one.'],['Score','Seven rounds. Your score is the average of the seven cards you played, to the nearest whole number. Highest wins.'],['Collect','Every match earns a card. A double gives that card +1 whenever you are dealt it.']].map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
+    app.innerHTML=`<h1>How to play</h1><div class="rules">${[['Your hand','Every card is shuffled together. You always hold three. Tap one, then play it, and you draw another.'],['Discard','Once each turn you can throw one card away and draw a new one.'],['Score','Four quarters, one card each. Your score is the average of the four cards you played, to the nearest whole number. Highest wins.'],['Collect','Every match earns a card. A double gives that card +1 whenever you are dealt it.']].map(([t,d])=>`<div><b>${t}</b><p>${d}</p></div>`).join('')}</div><button class="big" data-act="home">Main menu</button>`;
   }else if(view==='open')opening();
   else if(view==='spread')app.innerHTML=`<h1>Your cards</h1><div class="spread">${best().map((i,n)=>`<div class="flip" style="animation-delay:${n*.15}s">${card(i)}</div>`).join('')}</div><button class="big" data-act="home">Add to my collection</button>`;
   else if(view==='game')game();
 }
-const ROUNDS=7;
+const ROUNDS=4;
 // each side holds three cards; a new one is drawn after every play or discard
 function newGame(){const deck=shuffle(CARDS.map((c,i)=>i));G={deck,me:deck.splice(0,3),op:deck.splice(0,3),pm:[],po:[],sel:null,tossed:false,fresh:[0,1,2],done:false};view='game'}
 let mid=0;const median=()=>mid||(mid=CARDS.map(c=>c.v).sort((a,b)=>a-b)[CARDS.length>>1]);
@@ -443,10 +443,10 @@ function game(){
   const side=(who,h,v,o,cpu)=>`<div class="side2 ${q&&v>o?'win':q&&v<o?'lose':''}"><small>${who}</small><div class="box ${G.shown?'turn':''}">${q?card(h[k],{cpu}):'<div class="hole">?</div>'}</div><b class="val2">${q?v:''}</b></div>`;
   const pips=Array.from({length:ROUNDS},(_,n)=>`<i class="${n<q?mv[n]>ov[n]?'w':mv[n]<ov[n]?'l':'d':''}"></i>`).join('');
   const strip=(h,cpu)=>`<div class="played">${h.map(i=>card(i,{cpu})).join('')}</div>`;
-  app.innerHTML=`<div class="board"><div><small>CPU</small><div class="n">${q?b:'–'}</div></div><div class="q">${over?'Final':(q+1)+'/'+ROUNDS}${over?'':'<button class="quit" data-act="home">Quit</button>'}</div><div><small>YOU</small><div class="n"><img class="lg" alt="" src="${mine()}">${q?a:'–'}</div></div></div>
+  app.innerHTML=`<div class="board"><div><small>CPU</small><div class="n">${q?b:'–'}</div></div><div class="q">${over?'Final':'Q'+(q+1)}${over?'':'<button class="quit" data-act="home">Quit</button>'}</div><div><small>YOU</small><div class="n"><img class="lg" alt="" src="${mine()}">${q?a:'–'}</div></div></div>
   <div class="pips7">${pips}</div>
   <div class="arena">${side('CPU',G.po,ov[k],mv[k],true)}${side('You',G.pm,mv[k],ov[k],false)}</div>
-  ${over?`<small class="lab">CPU's seven</small>${strip(G.po,true)}<small class="lab">Your seven</small>${strip(G.pm,false)}<div class="news">${res}</div><button class="big" data-act="reward">Open your reward</button>`
+  ${over?`<small class="lab">CPU's four</small>${strip(G.po,true)}<small class="lab">Your four</small>${strip(G.pm,false)}<div class="news">${res}</div><button class="big" data-act="reward">Open your reward</button>`
   :`<div class="hand3">${G.me.map((i,n)=>`<div class="h ${G.sel===n?'sel':''} ${G.fresh.includes(n)?'new':''}" data-act="pick" data-i="${n}">${card(i)}</div>`).join('')}</div>
   <div class="two"><button class="alt" data-act="toss" ${G.sel==null||G.tossed?'disabled':''}>${G.tossed?'Discard used':'Discard & draw'}</button><button class="big" data-act="lay" ${G.sel==null?'disabled':''}>${G.sel==null?'Pick a card':'Play '+val(G.me[G.sel])}</button></div>`}`;
   G.fresh=[];G.shown=false;
