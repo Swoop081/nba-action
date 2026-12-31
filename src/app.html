@@ -36,7 +36,7 @@
 .bk .team.cut{border-radius:50%;border:2cqw solid #fff}
 .bk b{font:400 13cqw/1.05 Comic,Impact,sans-serif;text-align:center;margin-bottom:16%;padding:0 6%}
 .bk .set{position:absolute;left:14%;width:72%;bottom:-3%;height:33%;object-fit:contain}
-.greatness{--a:#8a1c22;--b:#171005;--e:#ffd24a}.fright{--a:#7d1010;--b:#08060a;--e:#ff4040}.ominous{--a:#3a3f46;--b:#030305;--e:#b06bff}.backyard{--a:#2f7d2a;--b:#161616;--e:#fff}.season2{--a:#d9630f;--b:#220a02;--e:#ffb02a}.primetime{--a:#1a4fd0;--b:#050a20;--e:#8ab4ff}.season{--a:#1f7a43;--b:#4a0716;--e:#f4dfb0}.vice{--a:#c2247f;--b:#12031f;--e:#ff6fd0}.parallel{--a:#5b6472;--b:#06070a;--e:#e8edf6}.prime{--a:#8a6a1c;--b:#100c04;--e:#f0cd6b}
+.greatness{--a:#8a1c22;--b:#171005;--e:#ffd24a}.fright{--a:#7d1010;--b:#08060a;--e:#ff4040}.ominous{--a:#3a3f46;--b:#030305;--e:#b06bff}.backyard{--a:#2f7d2a;--b:#161616;--e:#fff}.season2{--a:#d9630f;--b:#220a02;--e:#ffb02a}.primetime{--a:#1a4fd0;--b:#050a20;--e:#8ab4ff}.season1{--a:#8f1420;--b:#10040c;--e:#ff5560}.season3{--a:#c2467f;--b:#140b30;--e:#ffa36b}.dunktober{--a:#1c6fe0;--b:#061536;--e:#fff}.glow{--a:#d0246a;--b:#22061c;--e:#ff86b8}.next{--a:#b98a12;--b:#171003;--e:#5fd8ff}.denied{--a:#a81010;--b:#14080a;--e:#ff3b3b}.clash{--a:#9a5530;--b:#160b06;--e:#e8c3a0}.crown{--a:#a9801c;--b:#150f02;--e:#ffd56a}.wheels{--a:#2c6c96;--b:#071520;--e:#cfe6ff}.picture{--a:#7a5a2a;--b:#140e05;--e:#efe0bd}.proven{--a:#60666c;--b:#0c0e10;--e:#d5dade}.summer{--a:#1597c4;--b:#06202c;--e:#e8ff3a}.showtime{--a:#8d1430;--b:#08102c;--e:#ff6a5c}.amethyst{--a:#6a1f9a;--b:#12041f;--e:#d27bff}.diamond{--a:#4f8fa6;--b:#07161c;--e:#bff0ff}.pink{--a:#a8468f;--b:#1c0719;--e:#ffb0ea}.opal{--a:#2a63b8;--b:#06102a;--e:#7fe0ff}.ultra{--a:#6a5a1e;--b:#0e0c06;--e:#ffe27a}.welcome{--a:#0f7f86;--b:#03161c;--e:#4ff5f0}.starters{--a:#2b8a45;--b:#06170c;--e:#fff}.hq{--a:#3a4152;--b:#090a10;--e:#ff4a62}.players{--a:#b5262e;--b:#17070a;--e:#ffd56a}.season{--a:#1f7a43;--b:#4a0716;--e:#f4dfb0}.vice{--a:#c2247f;--b:#12031f;--e:#ff6fd0}.parallel{--a:#5b6472;--b:#06070a;--e:#e8edf6}.prime{--a:#8a6a1c;--b:#100c04;--e:#f0cd6b}
 .hand5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:none}
 .hand5>div{position:relative}.hand5 .kc .plus{font-size:11px}
 .hand5 .now{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
@@ -65,14 +65,13 @@ const NBA=new Set('atlanta-hawks boston-celtics brooklyn-nets charlotte-hornets 
 const DEF={logo:'chicago-bulls',c1:'#e4470a',c2:'#2b0f5e'},KEY='hoopclash2';
 let S={own:[],up:{},w:0,l:0,d:0,look:{...DEF}},G=null,view='home',zoom=0,turned=false;
 const app=document.getElementById('app');
-const SETS={season:"'Tis the Season",vice:'Vice City',parallel:'Parallel Universe',prime:'Prime Series I',greatness:'Greatness Series',fright:'Fright',ominous:'Ominous',backyard:'Backyard Ballers',season2:'Season 2',primetime:'Primetime'};
+const SETS={"season": "'Tis the Season", "vice": "Vice City", "season3": "Season 3", "season2": "Season 2", "season1": "Season 1", "prime": "Prime Series I", "greatness": "Greatness Series", "parallel": "Parallel Universe", "fright": "Fright", "ominous": "Ominous", "backyard": "Backyard Ballers", "dunktober": "Dunktober", "glow": "Glow Up", "next": "Next Chapter", "denied": "Denied", "clash": "Class Clash", "crown": "Take the Crown", "wheels": "Wheels Up", "picture": "Picture Perfect", "proven": "Proven", "summer": "Summer Shine", "showtime": "Showtime", "primetime": "Primetime", "amethyst": "Historic Amethyst", "diamond": "Historic Diamond", "pink": "Historic Pink Diamond", "opal": "Historic Galaxy Opal", "ultra": "Ultra Edition", "welcome": "Welcome to MyTeam", "starters": "Starters", "hq": "2K HQ", "players": "Players"};
 const SETIMG=/*SETIMG*/;const setLogo=k=>SETIMG[k];
 // card pictures live in packs/pN.js and load the first time one of their cards is shown
 const IMG={},asked={};
 const loadPack=n=>asked[n]||(asked[n]=new Promise(ok=>{const s=document.createElement('script');s.src=`packs/p${n}.js`;s.onload=()=>{hydrate();ok()};s.onerror=()=>{delete asked[n];s.remove();ok()};document.head.appendChild(s)}));
 function hydrate(){document.querySelectorAll('img[data-c]:not([src])').forEach(e=>{const c=CARDS[e.dataset.c];IMG[c.i]?e.src=IMG[c.i]:loadPack(c.p)})}
 new MutationObserver(hydrate).observe(document.documentElement,{childList:true,subtree:true});
-setTimeout(async()=>{for(let n=0;n<=CARDS[CARDS.length-1].p;n++)await loadPack(n)},1500);
 let pick='season';
 const slug=n=>n.toLowerCase().replace(/ /g,'-');
 const inSet=k=>CARDS.map((c,i)=>i).filter(i=>CARDS[i].s===k).sort((a,b)=>CARDS[b].v-CARDS[a].v||CARDS[a].n.localeCompare(CARDS[b].n));
