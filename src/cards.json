@@ -1,0 +1,14 @@
+[
+ {"id": "2755439", "name": "Michael Jordan", "value": 97, "pos": "SG / SF", "team": "Bulls"},
+ {"id": "2756369", "name": "LeBron James", "value": 97, "pos": "PF / SF", "team": "Lakers"},
+ {"id": "2761499", "name": "Yao Ming", "value": 97, "pos": "C", "team": "Rockets"},
+ {"id": "2761756", "name": "Caitlin Clark", "value": 97, "pos": "PG / SG", "team": "Fever"},
+ {"id": "2761758", "name": "Draymond Green", "value": 96, "pos": "PF / SF", "team": "Warriors"},
+ {"id": "2761759", "name": "Lisa Leslie", "value": 96, "pos": "PF / C", "team": "Sparks"},
+ {"id": "2755504", "name": "Lauri Markkanen", "value": 95, "pos": "SF / PF", "team": "Jazz"},
+ {"id": "2756968", "name": "Derrick Rose", "value": 96, "pos": "PG / SG", "team": "Bulls"},
+ {"id": "2761757", "name": "Kon Knueppel", "value": 96, "pos": "SG / SF", "team": "Hornets"},
+ {"id": "2761760", "name": "Victor Wembanyama", "value": 95, "pos": "C", "team": "Spurs"},
+ {"id": "2761761", "name": "Darius Garland", "value": 95, "pos": "PG / SG", "team": "Cavaliers"},
+ {"id": "2761762", "name": "Dawn Staley", "value": 95, "pos": "PG / SG", "team": "Sting"}
+]
