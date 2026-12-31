@@ -1,3 +1,4 @@
+import io
 #!/usr/bin/env python3
 """Builds index.html and packs/ from src/ and artwork/."""
 import base64, io, json, os
@@ -36,14 +37,18 @@ ICONS = dict(season='tis_the_season', vice='vice_city', parallel='parallel_unive
              clash='class_clash', crown='take_the_crown', wheels='wheels_up', picture='picture_perfect', proven='proven',
              summer='summer_shine_past_and_present', showtime='showtime', amethyst='amethyst', diamond='diamond',
              pink='pink_diamond', opal='galaxy_opal', ultra='ultra_edition_preorder', welcome='welcome_to_myteam',
-             starters='starters', players='players', base='27_nba_series_1_rewards', rewards='27_nba_series_1_rewards')
-for slug in list(logos):
-    f = f"artwork/icon_{slug.replace('-', '_')}.webp"
+             starters='starters', players='players', base='27_nba_series_1_rewards', rewards='27_nba_series_1_rewards', wbase='27_wnba_series_1_rewards', wrewards='27_wnba_series_1_rewards')
+own = []  # logos supplied as files are already the right shape
+for slug in sorted(set(logos) | {c['team'].lower().replace(' ', '-') for c in cards}):
+    f = f"artwork/icon_{slug.replace('-', '_').replace('la_clippers', 'los_angeles_clippers')}.webp"
     if os.path.exists(f):
         im = Image.open(f).convert('RGBA')
         im = im.crop(im.getbbox())
         im.thumbnail((200, 200), Image.LANCZOS)
-        logos[slug] = uri(im, 85)
+        buf = io.BytesIO()
+        im.quantize(128, method=Image.FASTOCTREE).save(buf, 'PNG', optimize=True)
+        logos[slug] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+        own.append(slug)
         print('team logo', slug)
 sets = {}
 for name, f in ICONS.items():
@@ -51,7 +56,7 @@ for name, f in ICONS.items():
     if name == 'prime':  # one set for all four headline players, so drop the name under the logo
         im = im.crop(im.getbbox())
         im = im.crop((0, 0, im.width, int(im.height * .76)))
-    if name == 'base':  # the base set is the rewards logo without the word REWARDS
+    if name in ('base', 'wbase'):  # the base set is the rewards logo without the word REWARDS
         im = im.crop(im.getbbox())
         im = im.crop((0, 0, im.width, int(im.height * .79)))
     sets[name] = uri(im.crop(im.getbbox()), 90)
@@ -62,7 +67,7 @@ d.text((150, 75), '2K HQ', font=ImageFont.load_default(92), anchor='mm', fill='w
 sets['hq'] = uri(im.crop(im.getbbox()), 90)
 page = (read('src/app.html').replace('<!--CSS-->', read('src/style.css.html'))
         .replace('/*FONTS*/', read('src/fonts.css'))
-        .replace('/*CARDS*/', json.dumps(cards)).replace('/*LOGOS*/', json.dumps(logos))
+        .replace('/*CARDS*/', json.dumps(cards)).replace('/*LOGOS*/', json.dumps(logos)).replace('/*OWN*/', json.dumps(own))
         .replace('/*SETIMG*/', json.dumps(sets)))
 open('index.html', 'w', encoding='utf-8').write(page)
 print(len(cards), 'cards,', len(page) // 1024, 'KB,', len(packs), 'packs,',
