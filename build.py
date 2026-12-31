@@ -14,6 +14,6 @@ for c in json.loads(read('src/cards.json')):
     cards.append(dict(id=c['id'], n=c['name'], v=c['value'], pos=c['pos'], team=c['team'],
                       i='data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()))
 page = (read('src/app.html').replace('<!--CSS-->', read('src/style.css.html'))
-        .replace('/*CARDS*/', json.dumps(cards)).replace('/*LOGOS*/', read('src/logos.json')))
+        .replace('/*FONTS*/', read('src/fonts.css')).replace('/*CARDS*/', json.dumps(cards)).replace('/*LOGOS*/', read('src/logos.json')))
 open('index.html', 'w', encoding='utf-8').write(page)
 print(len(cards), 'cards,', len(page) // 1024, 'KB')
